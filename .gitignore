@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# R / renv (the lockfile, .Rprofile, renv/activate.R and renv/settings.json are tracked)
+r-env/renv/library/
+r-env/renv/staging/
+r-env/renv/local/
+r-env/renv/cellar/
+r-env/renv/lock/
+r-env/renv/python/
+r-env/renv/sandbox/
+.Rhistory
+.RData
+
+# Results
+mummichog_results/
+results/
+.DS_Store

@@ -1,0 +1,51 @@
+# mummichog-app example config. Run with:  mummichog-app run examples/config.yaml
+# Relative paths are resolved against this file's folder.
+
+inputs:
+  # Excel workbook sheets (MWAS results with mass / mass_type columns)
+  - path: ../data/MetalMWAS_AllFeatures_Pooled.xlsx
+    sheet: Cd
+    name: Pooled_Cd           # output subfolder (default: <file stem>_<sheet>)
+  # A ready-made mummichog peak list (m.z, r.t, p.value, t.stat) also works; columns are auto-detected:
+  # - path: ../data/Pooled_Cd_mummichog_input.txt
+
+output_dir: ../mummichog_results
+
+# Which input columns play which role. Any role left out is auto-detected from common names
+# (mass: mass, m.z, mz | mass_type | rt: rt_min, r.t, rt | p: p, p.value | t: t, t.stat, t.score
+#  | feature_id: feature_name, feature_id, id).
+columns:
+  mass: mass
+  mass_type: mass_type        # rows equal to `neutral_label` are neutral masses -> [M+H]+ / [M-H]-
+  rt: rt_min
+  p: p
+  t: t
+  feature_id: feature_name
+neutral_label: neutral
+
+carry_columns: [beta, q]      # extra input columns copied into pathway_features.tsv
+
+mummichog:
+  ion_mode: positive          # positive: neutral + H+ ; negative: neutral - H+
+  ppm: 3.0
+  pvalue: 0.05                # feature significance cutoff
+  library: hsa_kegg
+  version: v2
+  force_primary_ion: true
+  rt_frac: 0.02
+  min_lib_size: 3
+  permutations: 100
+  dpi: 150
+  plot: true                  # MetaboAnalystR's own peaks-to-paths PNG
+
+trace:
+  pathway_p_cutoff: 0.1       # pathways reported in pathway_summary.tsv and plotted
+  pathway_p_column: P(Fisher) # or P(Gamma), AdjP.Fisher, ...
+  strict: true                # error if the trace does not reproduce mummichog's Hits.sig
+
+r:
+  project: ../r-env           # renv project with MetaboAnalystR (see r-env/setup.R)
+  # rscript: /usr/local/bin/Rscript
+  # timeout: 3600
+
+plots: true
