@@ -38,6 +38,10 @@ PATHWAY_COLUMNS = {
     "AdjP.Gamma": "adjp_gamma",
 }
 
+SUMMARY_COLUMNS = ["pathway", "pathway_number", "P(Fisher)", "P(Gamma)", "hits sig/total", "pathway_size",
+                   "n_compounds", "n_features", "n_sig_features", "sig_features",
+                   "compounds (putative, mass-matched)"]
+
 
 class TraceError(ValueError):
     """The trace could not reproduce mummichog's results (wrong library, features or outputs)."""
@@ -165,7 +169,7 @@ def summarize(traced: pd.DataFrame, enrichment: pd.DataFrame, cutoff: float = 0.
             "sig_features": ";".join(t.loc[t["feature_sig"]].sort_values("p")["feature_id"].astype(str).unique()),
             "compounds (putative, mass-matched)": "; ".join(comps),
         })
-    return pd.DataFrame(out)
+    return pd.DataFrame(out, columns=SUMMARY_COLUMNS)  # keeps the header when no pathway passes
 
 
 def safe_name(text: str, maxlen: int = 80) -> str:

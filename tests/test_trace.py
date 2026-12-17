@@ -3,6 +3,7 @@ import warnings
 import pytest
 
 from mummichog_app.inputs import standardize
+from mummichog_app.plots import plot_all_pathways
 from mummichog_app.trace import TraceError, summarize, trace_pathways
 
 
@@ -51,3 +52,11 @@ def test_summary(features, mummichog_outputs):
     row = s.iloc[0]
     assert row["hits sig/total"] == "2/3" and row.n_compounds == 2 and row.n_sig_features == 3
     assert row["compounds (putative, mass-matched)"].startswith("N-Acetylornithine (C00437) [min p 3.0e-03]")
+
+
+def test_summary_without_significant_pathways(features, mummichog_outputs, tmp_path):
+    enr, matches, lib_pw, lib_cpd = mummichog_outputs
+    t = trace_pathways(_enr(enr), matches, features, lib_pw, lib_cpd)
+    full, empty = summarize(t, _enr(enr), cutoff=0.1), summarize(t, _enr(enr), cutoff=1e-9)
+    assert empty.empty and list(empty.columns) == list(full.columns)
+    assert plot_all_pathways(empty, t, features, tmp_path) == []

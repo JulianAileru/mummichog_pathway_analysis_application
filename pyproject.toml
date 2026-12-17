@@ -19,6 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+app = ["streamlit>=1.50"]
 
 [project.scripts]
 mummichog-app = "mummichog_app.cli:main"

@@ -43,6 +43,19 @@ results[0].pathway_features   # one row per (pathway, compound, feature)
 Every option is in [`examples/config.yaml`](examples/config.yaml). Defaults match the ST002118 runs: positive
 mode, 3 ppm, p < 0.05, `hsa_kegg`, mummichog v2.
 
+### Web app
+
+```bash
+uv pip install -e ".[app]"
+streamlit run streamlit_app.py      # opens http://localhost:8501
+```
+
+Upload a table, choose the Excel sheets, check the column mapping, set the parameters in the sidebar and press
+**Run analysis**. Figures and tables can be downloaded one by one or together as a zip. The zip also holds the
+input file and the `config.yaml` used, so the run can be repeated with `mummichog-app run config.yaml`. Results
+are kept in a temporary folder, so download what you want to keep. The app listens on this computer only
+(`.streamlit/config.toml`).
+
 ### Input
 
 Any `.csv`, `.tsv`, `.txt` or `.xlsx` table with one row per feature. Columns are auto-detected, or you can map
@@ -118,6 +131,7 @@ src/mummichog_app/
   trace.py     pathway → compound → feature mapping, summary
   plots.py     matplotlib figures
   pipeline.py  orchestration; cli.py  command line
+streamlit_app.py  web app (thin layer over run_pipeline)
 r-env/         renv project (renv.lock, setup.R)
 tests/         pytest (no R needed)
 ```
