@@ -3,9 +3,9 @@
 
 inputs:
   # Excel workbook sheets (MWAS results with mass / mass_type columns)
-  - path: ../data/MetalMWAS_AllFeatures_Pooled.xlsx
+  - path: ../data/Metal_MWAS_Example.xlsx
     sheet: Cd
-    name: Pooled_Cd           # output subfolder (default: <file stem>_<sheet>)
+    name: Cd           # output subfolder (default: <file stem>_<sheet>)
   # A ready-made mummichog peak list (m.z, r.t, p.value, t.stat) also works; columns are auto-detected:
   # - path: ../data/Pooled_Cd_mummichog_input.txt
 
