@@ -1,12 +1,13 @@
 import warnings
 
+import pandas as pd
 import pytest
 import yaml
 
 from mummichog_app import cli
 from mummichog_app.config import config_from_dict, load_config
 from mummichog_app.inputs import standardize
-from mummichog_app.plots import plot_all_pathways, plot_enrichment
+from mummichog_app.plots import plot_all_pathways, plot_enrichment, significant_hits
 from mummichog_app.trace import summarize, trace_pathways
 
 
@@ -36,6 +37,13 @@ def test_plots_smoke(raw_table, mummichog_outputs, tmp_path):
     t = trace_pathways(enr, matches, f, lib_pw, lib_cpd)
     out = plot_enrichment(enr, tmp_path / "enrichment") + plot_all_pathways(summarize(t, enr), t, f, tmp_path / "pw")
     assert len(out) == 4 and all(p.stat().st_size > 0 for p in out)
+
+
+def test_significant_hits_counts_empirical_compounds():
+    v2 = pd.DataFrame({"cpd.hits": ["EC0007;EC000218", None], "Hits.sig": [9, 0]})   # 2 ECs matching 9 isomers
+    assert significant_hits(v2).tolist() == [2, 0]
+    v1 = pd.DataFrame({"cpd.hits": ["C00078;C05635;C05638"], "Hits.sig": [2]})       # v1 lists compounds
+    assert significant_hits(v1).tolist() == [2]
 
 
 def test_cli_trace(raw_table, mummichog_outputs, tmp_path):

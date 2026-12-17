@@ -87,7 +87,7 @@ def sidebar_parameters() -> tuple[dict, dict]:
         }
         with st.expander("Advanced"):
             mummichog |= {
-                "version": st.selectbox("Mummichog version", ["v1", "v2"], index=["v1", "v2"].index(m.version)),
+                "version": "v2",  # not offered as a choice: the pathway trace needs v2's empirical compounds
                 "force_primary_ion": st.checkbox("Require the primary ion", m.force_primary_ion),
                 "rt_frac": st.number_input("Retention time window (fraction)", min_value=0.0, max_value=1.0,
                                            value=m.rt_frac, step=0.01, format="%g"),
@@ -171,8 +171,8 @@ def download(label: str, path: Path, run: str) -> None:
                            on_click="ignore")
 
 
-def show_figure(png: Path, run: str) -> None:
-    st.image(str(png))
+def show_figure(png: Path, run: str, width: int | str = "content") -> None:
+    st.image(str(png), width=width)
     with st.container(horizontal=True):
         download("PNG", png, run)
         download("SVG", png.with_suffix(".svg"), run)
@@ -194,15 +194,14 @@ def show_result(res, notes: list[str]) -> None:
 
     figures, tables = st.tabs(["Figures", "Tables"])
     with figures:
-        left, right = st.columns(2)
-        with left:
-            st.subheader("Pathway enrichment")
-            show_figure(res.out_dir / "plots" / "enrichment.png", res.name)
+        st.subheader("Pathway enrichment")
         peaks = sorted((res.out_dir / "raw").glob("peaks_to_paths_*.png"))
         if peaks:
-            with right:
-                st.subheader("MetaboAnalystR peaks to paths")
-                show_figure(peaks[0], res.name)
+            show_figure(peaks[0], res.name, width=700)
+            st.caption("MetaboAnalystR peaks-to-paths plot. It always uses the Fisher p-value and labels the top 5 "
+                       "pathways, whether or not they pass the cutoff.")
+        else:  # MetaboAnalystR could not draw its plot; show the package's equivalent
+            show_figure(res.out_dir / "plots" / "enrichment.png", res.name, width=700)
         pathway_plots = {}
         for i, pathway in enumerate(res.summary["pathway"], start=1):
             for png in (res.out_dir / "plots" / "pathways").glob(f"{i:02d}_*.png"):

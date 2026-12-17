@@ -89,8 +89,9 @@ MetaboAnalystR never lists features per pathway. The app rebuilds the link from 
    ```
 2. **The pathway library** (`<library>.qs`): each pathway is a set of KEGG compound IDs. `run_psea.R` exports
    the copy MetaboAnalystR actually used to `raw/library_pathways.csv` and `raw/library_compounds.csv`.
-3. **`mummichog_pathway_enrichment_mummichog.csv`**: the pathway test counts ECs. `Hits.sig` counts the
-   significant ones, and `cpd.hits` lists their IDs (`EC0004;EC0005;...`).
+3. **`mummichog_pathway_enrichment_mummichog.csv`**: the pathway test and `Expected` count ECs, and
+   `cpd.hits` lists the significant ones (`EC0004;EC0005;...`). `Hits.sig` counts the KEGG compounds those ECs
+   match in the pathway, so it can be larger (isomers) or smaller (several ECs for one compound).
 
 The trace then walks back:
 
@@ -113,7 +114,7 @@ pathway ─cpd.hits─► EC IDs ─matched_compound_all, KEGG ID ∈ pathway me
 |---|---|
 | `pathway_features.tsv` | one row per (pathway, compound, feature): pathway statistics, KEGG/HMDB, EC, adduct, feature m/z, RT, p, t, `feature_sig`, carried columns |
 | `pathway_summary.tsv` | one row per pathway below `trace.pathway_p_cutoff`: hits, significant features, and compounds ordered by best feature p |
-| `plots/enrichment.png/.svg` | enrichment ratio vs −log10 p for all pathways; bubble size = significant hits |
+| `plots/enrichment.png/.svg` | enrichment ratio vs −log10 p for all pathways; ratio = significant ECs / expected, as in MetaboAnalystR's plot; bubble size = significant ECs |
 | `plots/pathways/NN_<pathway>.png/.svg` | volcano plot of all features (grey), with the pathway's features coloured by compound |
 | `mummichog_input.txt`, `features.tsv` | what was sent to R, and the join key back to your features |
 | `raw/` | MetaboAnalystR outputs, its peaks-to-paths plot, the exported library, `params.json`, `r_log.txt`, `versions.json` |

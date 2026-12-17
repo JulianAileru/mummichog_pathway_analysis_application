@@ -71,18 +71,32 @@ def _save(fig, path: Path, formats=("png", "svg")) -> list[Path]:
     return out
 
 
+def significant_hits(enrichment: pd.DataFrame) -> pd.Series:
+    """Significant hits per pathway in the unit of ``Expected`` and the pathway test.
+
+    v2 tests empirical compounds (listed in ``cpd.hits``) while ``Hits.sig`` counts the KEGG compounds they match,
+    isomers included. v1 tests compounds, so ``Hits.sig`` is already right.
+    """
+    ids = enrichment["cpd.hits"].fillna("").astype(str)
+    return ids.str.split(";").str.len().where(ids.str.startswith("EC"), enrichment["Hits.sig"]).astype(float)
+
+
 def plot_enrichment(enrichment: pd.DataFrame, out_path: str | Path, *, p_column: str = "P(Fisher)",
                     cutoff: float = 0.1, title: str | None = None, max_labels: int = 12) -> list[Path]:
-    """Bubble plot: enrichment ratio (Hits.sig / Expected) vs -log10 p; size = significant hits."""
+    """Bubble plot: enrichment ratio (significant hits / Expected) vs -log10 p; size = significant hits.
+
+    The ratio equals the "Enrichment Factor" of MetaboAnalystR's peaks-to-paths plot (see `significant_hits`).
+    """
     df = enrichment.copy()
-    df["ratio"] = df["Hits.sig"] / df["Expected"].replace(0, np.nan)
+    df["hits"] = significant_hits(df)
+    df["ratio"] = df["hits"] / df["Expected"].replace(0, np.nan)
     df["y"] = _neglog(df[p_column])
     df = df.dropna(subset=["ratio", "y"])
     sig = df[p_column] < cutoff
 
     fig, ax = plt.subplots(figsize=(7, 5))
     _style(ax)
-    size = 25 + 30 * df["Hits.sig"].astype(float)
+    size = 25 + 30 * df["hits"]
     ax.scatter(df.loc[~sig, "ratio"], df.loc[~sig, "y"], s=size[~sig], color=CONTEXT,
                edgecolor="white", linewidth=1.5, label=f"{p_column} ≥ {cutoff}", zorder=2)
     ax.scatter(df.loc[sig, "ratio"], df.loc[sig, "y"], s=size[sig], color=SERIES[0], alpha=0.9,
@@ -95,7 +109,8 @@ def plot_enrichment(enrichment: pd.DataFrame, out_path: str | Path, *, p_column:
     ax.set_ylabel(f"−log10 {p_column}", color=TEXT, fontsize=9)
     ax.set_title(title or "Mummichog pathway enrichment", color=TEXT, fontsize=11, loc="left")
     ax.legend(frameon=False, fontsize=8, loc="lower right", markerscale=0.6)
-    ax.text(0, -0.13, "Bubble size = significant hits. Compound identities are putative (mass match only).",
+    ax.text(0, -0.13, "Bubble size = significant hits (empirical compounds in mummichog v2). "
+            "Compound identities are putative (mass match only).",
             transform=ax.transAxes, fontsize=7, color=TEXT_2)
     return _save(fig, Path(out_path))
 
